@@ -162,6 +162,42 @@ main{padding:18px 0 110px}
   #item-form .sheet-actions [data-act=close]{order:2}
   #item-form #btn-another,#item-form #btn-del{order:3}
 }
+.tabs b.ok{background:var(--accent)}
+.filters.rec-filters{grid-template-columns:minmax(0,1fr)}
+.rcard{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;cursor:pointer;box-shadow:var(--shadow)}
+.rcard:hover{border-color:#cfc5ae}
+.rcard .rname{font-weight:600;font-size:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip-x{display:inline-flex;align-items:center;gap:4px;background:#f1ebde;border-radius:999px;padding:3px 4px 3px 11px;font-size:.85rem}
+.chip-x button{border:0;background:transparent;cursor:pointer;color:var(--muted);border-radius:999px;width:24px;height:24px}
+.chip-x button:hover{background:var(--bad-soft);color:var(--bad)}
+details.basicos{margin-top:22px}
+details.basicos summary{cursor:pointer;font-weight:600}
+.ing-list{list-style:none;margin:0;padding:0}
+.ing-list li{display:flex;gap:10px;align-items:baseline;padding:7px 2px;border-bottom:1px solid #f0eadc}
+.ing-list .mk{width:20px;flex-shrink:0;font-weight:700;text-align:center}
+.ing-list .ok .mk{color:var(--accent)}.ing-list .no .mk{color:var(--bad)}
+.ing-list .nm{flex:1}
+.ing-list .q{color:var(--muted);font-size:.88rem;white-space:nowrap}
+.ing-list .why{display:block;font-size:.78rem;color:var(--muted)}
+.ing-list .why.warn{color:var(--warn)}.ing-list .why.bad{color:var(--bad)}
+.rv-text{white-space:pre-line;line-height:1.55}
+.missing-box{background:var(--bad-soft);border-radius:12px;padding:10px 12px;margin-top:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.missing-box span{color:var(--bad);font-weight:600;font-size:.9rem}
+.ing-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.ing-row input[type=text],.ing-row input:not([type]){width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 10px;min-width:0}
+.ing-opt{display:flex;align-items:center;gap:4px;font-size:.78rem;color:var(--muted);white-space:nowrap}
+.add-ing{align-self:flex-start;margin-bottom:4px}
+@media (max-width:520px){
+  .ing-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n x" "q o"}
+  .ing-row .ing-name{grid-area:n}.ing-row .ing-qty{grid-area:q}.ing-row .ing-opt{grid-area:o}.ing-row [data-ing-del]{grid-area:x}
+  #recipe-form .sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #recipe-form .sheet-actions .sp{display:none}
+  #recipe-form .sheet-actions .btn{width:100%;min-height:46px}
+  #recipe-form .sheet-actions button[type=submit]{order:1;grid-column:1/-1}
+  #recipe-form .sheet-actions [data-act=close-recipe-form]{order:2}
+  #recipe-form #r-del{order:3}
+}
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{transform:translateY(14px);opacity:0}}
 
@@ -199,6 +235,7 @@ details textarea{width:100%;min-height:110px;margin:8px 0;border:1px solid var(-
     <button data-tab="inv" class="on">🧺 Inventario</button>
     <button data-tab="exp">⏳ Vencimientos <b id="b-exp"></b></button>
     <button data-tab="shop">🛒 Compras <b id="b-shop" class="warn"></b></button>
+    <button data-tab="rec">🍳 Recetas <b id="b-rec" class="ok"></b></button>
     <button data-tab="cfg">⚙️ Categorías y lugares</button>
   </nav>
 
@@ -241,6 +278,22 @@ details textarea{width:100%;min-height:110px;margin:8px 0;border:1px solid var(-
           días de anticipación</label>
       </div>
       <div id="exp-list"></div>
+    </section>
+
+    <section id="v-rec" hidden>
+      <div class="row-between">
+        <h2>¿Qué cocino?</h2>
+        <button class="btn primary" data-act="new-recipe">+ Nueva receta</button>
+      </div>
+      <p class="hint">Las recetas se cruzan con lo que tenés en la despensa. Primero aparecen las que usan productos que vencen pronto.</p>
+      <div class="filters rec-filters"><input id="r-q" type="search" placeholder="Buscar receta o ingrediente…" autocomplete="off"></div>
+      <div id="rec-list"></div>
+      <details class="panel basicos" id="basicos-panel">
+        <summary>Básicos que siempre hay</summary>
+        <p class="hint">Estos ingredientes nunca cuentan como faltantes, aunque no estén cargados en la despensa.</p>
+        <div class="chips" id="basicos-list"></div>
+        <form class="add-row" id="basico-add"><input name="b" placeholder="Agregar (ej. azúcar)" maxlength="40" aria-label="Nuevo básico"><button class="btn">Agregar</button></form>
+      </details>
     </section>
 
     <section id="v-shop" hidden>
@@ -324,6 +377,44 @@ details textarea{width:100%;min-height:110px;margin:8px 0;border:1px solid var(-
   </div>
 </div>
 
+<div class="modal" id="recipe-view" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="rv-title">
+    <h2 id="rv-title"></h2>
+    <div class="item-meta" id="rv-meta"></div>
+    <div class="sub-h">Ingredientes</div>
+    <ul class="ing-list" id="rv-ings"></ul>
+    <div id="rv-missing"></div>
+    <div id="rv-steps-wrap"><div class="sub-h">Preparación</div><div class="rv-text" id="rv-steps"></div></div>
+    <div id="rv-notes-wrap"><div class="sub-h">Notas</div><div class="rv-text" id="rv-notes"></div></div>
+    <div class="sheet-actions"><button type="button" class="btn" data-act="edit-recipe">Editar</button><span class="sp"></span><button type="button" class="btn" data-act="close-recipe">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="modal" id="recipe-modal" hidden>
+  <form class="sheet" id="recipe-form" autocomplete="off">
+    <h2 id="rf-title">Nueva receta</h2>
+    <div class="field"><label for="r-name">Nombre</label><input id="r-name" required maxlength="80" placeholder="Ej. Guiso de lentejas"></div>
+    <div class="grid2">
+      <div class="field"><label for="r-serv">Porciones</label><input id="r-serv" type="number" min="0" step="1" inputmode="numeric" placeholder="4"></div>
+      <div class="field"><label for="r-min">Tiempo (minutos)</label><input id="r-min" type="number" min="0" step="5" inputmode="numeric" placeholder="45"></div>
+    </div>
+    <div class="field">
+      <label>Ingredientes</label>
+      <div id="r-ings"></div>
+      <button type="button" class="btn ghost add-ing" data-act="add-ing">+ Ingrediente</button>
+      <small>Escribí el ingrediente como lo cargás en la despensa (ej. “Arroz”, no “una taza de arroz”); la cantidad va aparte. Podés pegar una lista entera, un ingrediente por línea.</small>
+    </div>
+    <div class="field"><label for="r-steps">Preparación</label><textarea id="r-steps" rows="6" placeholder="1. Picar la cebolla…"></textarea></div>
+    <div class="field"><label for="r-notes">Notas</label><textarea id="r-notes" placeholder="Variantes, de dónde salió…"></textarea></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn danger" id="r-del" hidden>Eliminar</button>
+      <span class="sp"></span>
+      <button type="button" class="btn ghost" data-act="close-recipe-form">Cancelar</button>
+      <button type="submit" class="btn primary">Guardar</button>
+    </div>
+  </form>
+</div>
+
 <div class="modal" id="modal" hidden>
   <form class="sheet" id="item-form" autocomplete="off">
     <h2 id="form-title">Nuevo producto</h2>
@@ -353,6 +444,7 @@ details textarea{width:100%;min-height:110px;margin:8px 0;border:1px solid var(-
 
 <datalist id="dl-cat"></datalist>
 <datalist id="dl-loc"></datalist>
+<datalist id="dl-prod"></datalist>
 <datalist id="dl-unit">
   <option value="unidades"><option value="kg"><option value="g"><option value="L"><option value="ml">
   <option value="paquetes"><option value="latas"><option value="frascos"><option value="botellas"><option value="cajas"><option value="bolsas"><option value="docenas">
@@ -375,7 +467,8 @@ const SUGGESTED = {
   locations: [['🗄️','Alacena'],['🧊','Heladera'],['❄️','Freezer'],['🧺','Despensa'],['🚿','Baño'],['🧹','Lavadero']]
 };
 
-const S = {items: [], categories: [], locations: []};
+const COLLS = ['items', 'categories', 'locations', 'recipes', 'settings'];
+const S = {items: [], categories: [], locations: [], recipes: [], settings: []};
 const UI = {tab: 'inv', q: '', cat: '', loc: '', status: '', group: 'cat', soonDays: 7};
 let mode = 'loading', db = null, readOnly = false, editingId = null;
 
@@ -431,15 +524,15 @@ function stampUrl() { try { history.replaceState(null, '', shareLink()); } catch
 
 const cacheKey = () => 'despensify-cache:' + CFG.c;
 function loadCache() {
-  S.items = []; S.categories = []; S.locations = [];
+  COLLS.forEach(c => S[c] = []);
   try {
     let d = JSON.parse(localStorage.getItem(cacheKey()) || 'null');
     if (!d) { const old = JSON.parse(localStorage.getItem('despensify-cache') || 'null'); if (old && old.c === CFG.c) d = old; }
-    if (d) { S.items = d.items || []; S.categories = d.categories || []; S.locations = d.locations || []; return true; }
+    if (d) { COLLS.forEach(c => S[c] = Array.isArray(d[c]) ? d[c] : []); return true; }
   } catch (e) {}
   return false;
 }
-function saveCache() { try { localStorage.setItem(cacheKey(), JSON.stringify({items: S.items, categories: S.categories, locations: S.locations})); } catch (e) {} }
+function saveCache() { try { const d = {}; COLLS.forEach(c => d[c] = S[c]); localStorage.setItem(cacheKey(), JSON.stringify(d)); } catch (e) {} }
 
 function setSync(text, cls) { const el = $('#sync'); el.textContent = text; el.className = 'sync ' + (cls || ''); el.hidden = !text; }
 
@@ -460,15 +553,15 @@ async function pull() {
   try {
     const rows = await rpc(cfg, 'despensa_leer', {p_casa: cfg.c}) || [];
     if (cfg !== CFG) { stale = true; return; } // switched house meanwhile
-    const next = {items: [], categories: [], locations: []};
+    const next = {}; COLLS.forEach(c => next[c] = []);
     for (const r of rows) {
       if (!next[r.coll] || !r.data || typeof r.data !== 'object') continue;
       const key = r.coll + '/' + r.id;
       if (deleted.has(key) || pending.has(key)) continue;
       next[r.coll].push(Object.assign({}, r.data, {id: r.id}));
     }
-    for (const c of ['items', 'categories', 'locations']) for (const x of S[c]) if (pending.has(c + '/' + x.id)) next[c].push(x);
-    S.items = next.items; S.categories = next.categories; S.locations = next.locations;
+    for (const c of COLLS) for (const x of S[c]) if (pending.has(c + '/' + x.id)) next[c].push(x);
+    COLLS.forEach(c => S[c] = next[c]);
     saveCache(); mode = 'remote'; setSync('Sincronizado', 'ok'); render();
     visit();
   } catch (e) {
@@ -589,7 +682,7 @@ function start(casa) {
 function showSetup(prefill) {
   CFG = null; saveCasas();
   mode = 'setup'; setSync('');
-  S.items = []; S.categories = []; S.locations = [];
+  COLLS.forEach(c => S[c] = []);
   $('#s-code').value = randomCode();
   if (prefill) { $('#s-url').value = prefill.u; $('#s-key').value = prefill.k; }
   $('#setup-title').textContent = 'Configurar Despensify';
@@ -860,21 +953,162 @@ function render() {
   $('#v-setup').hidden = !setup; $('#tabs').hidden = setup;
   $('#casa-btn').hidden = setup || !CFG;
   if (CFG) { $('#casa-name').textContent = CFG.n; document.title = CASAS.length > 1 ? CFG.n + ' · Despensify' : 'Despensify'; }
-  ['inv', 'exp', 'shop', 'cfg'].forEach(t => $('#v-' + t).hidden = setup || UI.tab !== t);
+  ['inv', 'exp', 'shop', 'rec', 'cfg'].forEach(t => $('#v-' + t).hidden = setup || UI.tab !== t);
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === UI.tab));
   const expN = S.items.filter(it => (+it.quantity || 0) > 0 && (isExpired(it) || isSoon(it))).length;
   $('#b-exp').textContent = expN || '';
   const lowN = S.items.filter(isLow).length;
   $('#b-shop').textContent = lowN || '';
+  const fab = $('.fab'); fab.dataset.act = UI.tab === 'rec' ? 'new-recipe' : 'new'; fab.setAttribute('aria-label', UI.tab === 'rec' ? 'Nueva receta' : 'Agregar producto');
   document.querySelectorAll('[data-act="new"]').forEach(b => b.hidden = readOnly || setup);
+  fab.hidden = readOnly || setup;
   if (setup) return;
   $('#dl-cat').innerHTML = [...S.categories].sort(byName).map(c => `<option value="${esc(c.name)}">`).join('');
+  $('#dl-prod').innerHTML = [...new Set(S.items.map(i => String(i.name || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')).map(n => `<option value="${esc(n)}">`).join('');
   $('#dl-loc').innerHTML = [...S.locations].sort(byName).map(c => `<option value="${esc(c.name)}">`).join('');
   if (UI.tab === 'inv') renderInv();
   if (UI.tab === 'exp') renderExp();
   if (UI.tab === 'shop') renderShop();
   if (UI.tab === 'cfg') renderCfg();
+  if (UI.tab === 'rec') renderRecipes();
+  const canN = S.recipes.filter(r => recipeStatus(r).missing.length === 0).length;
+  $('#b-rec').textContent = canN || '';
 }
+
+/* ---------- recipes ---------- */
+const DEFAULT_BASICOS = ['Sal', 'Pimienta', 'Aceite', 'Agua'];
+const basicos = () => { const d = S.settings.find(x => x.id === 'basicos'); return d && Array.isArray(d.items) ? d.items.filter(x => typeof x === 'string') : DEFAULT_BASICOS; };
+const STOP = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'en', 'y', 'con', 'para', 'a', 'al', 'un', 'una']);
+const words = t => norm(t).replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w));
+const forms = w => { const f = [w]; if (w.endsWith('s')) f.push(w.slice(0, -1)); if (w.endsWith('es')) f.push(w.slice(0, -2)); if (w.endsWith('ces')) f.push(w.slice(0, -3) + 'z'); return f; };
+const sameWord = (a, b) => { const fb = forms(b); return forms(a).some(x => fb.includes(x)); };
+// an ingredient matches a product when every word of the ingredient is in the product name
+// ("arroz" ↔ "Arroz integral" yes; "pan rallado" ↔ "Pan" no)
+function ingMatches(ing, prod) { const a = words(ing), b = words(prod); return a.length > 0 && a.every(w => b.some(x => sameWord(w, x))); }
+
+function ingStatus(ing) {
+  if (basicos().some(b => ingMatches(ing.name, b) || ingMatches(b, ing.name))) return {ok: true, basico: true};
+  const prods = S.items.filter(p => ingMatches(ing.name, p.name));
+  const avail = prods.filter(p => (+p.quantity || 0) > 0 && !isExpired(p));
+  if (avail.length) return {ok: true, soon: avail.some(isSoon), prods: avail};
+  return {ok: false, expired: prods.some(p => (+p.quantity || 0) > 0 && isExpired(p)), known: prods.length > 0};
+}
+function recipeStatus(r) {
+  const st = (Array.isArray(r.ingredients) ? r.ingredients : []).filter(i => i && String(i.name || '').trim()).map(i => Object.assign({ing: i}, ingStatus(i)));
+  return {st, missing: st.filter(x => !x.ok && !x.ing.optional), soon: st.filter(x => x.ok && x.soon)};
+}
+
+function recipeCard(r, rs) {
+  const meta = [];
+  if (+r.minutes > 0) meta.push(`<span class="chip">⏱ ${fmtQ(r.minutes)} min</span>`);
+  if (+r.servings > 0) meta.push(`<span class="chip">${fmtQ(r.servings)} porciones</span>`);
+  if (rs.soon.length) meta.push(`<span class="badge warn">Usa lo que vence: ${esc(rs.soon.map(x => x.ing.name).join(', '))}</span>`);
+  if (rs.missing.length) meta.push(`<span class="badge bad">Falta: ${esc(rs.missing.map(x => x.ing.name).join(', '))}</span>`);
+  else if (rs.st.length) meta.push(`<span class="badge ok">Tenés todo</span>`);
+  return `<button class="rcard" data-recipe="${esc(r.id)}"><div class="rname">${esc(r.name)}</div>${meta.length ? `<div class="item-meta">${meta.join('')}</div>` : ''}</button>`;
+}
+function renderRecipes() {
+  const el = $('#rec-list'); const q = norm(UI.rq || '');
+  const list = S.recipes.filter(r => !q || norm(r.name).includes(q) || (r.ingredients || []).some(i => i && norm(i.name).includes(q)));
+  $('#basicos-list').innerHTML = basicos().map((b, i) => `<span class="chip-x">${esc(b)}<button data-basico-del="${i}" aria-label="Quitar ${esc(b)}">✕</button></span>`).join('') || '<span class="hint">Ninguno</span>';
+  if (!S.recipes.length) {
+    el.innerHTML = `<div class="empty"><div class="big">🍳</div><h3>Todavía no hay recetas</h3><div>Cargá las recetas que suelen hacer en casa y te digo cuáles podés preparar con lo que tenés.</div><div class="btns"><button class="btn primary" data-act="new-recipe">+ Nueva receta</button></div></div>`;
+    return;
+  }
+  if (!list.length) { el.innerHTML = `<div class="empty"><div class="big">🔍</div><h3>Nada coincide</h3><div>Probá con otro nombre o ingrediente.</div></div>`; return; }
+  const rows = list.map(r => ({r, rs: recipeStatus(r)}));
+  const sort = (a, b) => (b.rs.soon.length - a.rs.soon.length) || (a.rs.missing.length - b.rs.missing.length) || byName(a.r, b.r);
+  const groups = [
+    ['✅ Podés hacerlas ya', rows.filter(x => x.rs.missing.length === 0)],
+    ['🛒 Te falta poco', rows.filter(x => x.rs.missing.length >= 1 && x.rs.missing.length <= 2)],
+    ['Te faltan más cosas', rows.filter(x => x.rs.missing.length > 2)],
+  ];
+  el.innerHTML = groups.filter(g => g[1].length).map(([t, g]) =>
+    `<div class="sub-h">${t} (${g.length})</div><div class="list">${g.sort(sort).map(x => recipeCard(x.r, x.rs)).join('')}</div>`).join('');
+}
+
+let viewingRecipe = null, editingRecipe = null;
+function openRecipe(id) {
+  const r = S.recipes.find(x => x.id === id); if (!r) return;
+  viewingRecipe = id; const rs = recipeStatus(r);
+  $('#rv-title').textContent = r.name;
+  const meta = [];
+  if (+r.minutes > 0) meta.push(`<span class="chip">⏱ ${fmtQ(r.minutes)} min</span>`);
+  if (+r.servings > 0) meta.push(`<span class="chip">${fmtQ(r.servings)} porciones</span>`);
+  $('#rv-meta').innerHTML = meta.join('');
+  $('#rv-ings').innerHTML = rs.st.length ? rs.st.map(x => {
+    let why = '';
+    if (x.basico) why = '<span class="why">Básico: siempre hay</span>';
+    else if (x.ok && x.soon) why = `<span class="why warn">Vence pronto${x.prods && x.prods.length ? ': ' + esc(x.prods.filter(isSoon).map(p => expInfo(p).label.toLowerCase()).join(', ')) : ''}</span>`;
+    else if (x.ok && x.prods && x.prods.length) { const p = x.prods[0]; why = `<span class="why">Tenés ${fmtQ(p.quantity)} ${esc(p.unit || 'u.')}${p.name && norm(p.name) !== norm(x.ing.name) ? ' de ' + esc(p.name) : ''}</span>`; }
+    else if (!x.ok && x.expired) why = '<span class="why bad">Lo que tenés está vencido</span>';
+    else if (!x.ok && x.known) why = '<span class="why bad">Agotado</span>';
+    else if (!x.ok) why = '<span class="why bad">No está en la despensa</span>';
+    return `<li class="${x.ok ? 'ok' : 'no'}"><span class="mk">${x.ok ? '✓' : (x.ing.optional ? '○' : '✗')}</span><span class="nm">${esc(x.ing.name)}${x.ing.optional ? ' <small>(opcional)</small>' : ''}${why}</span>${x.ing.qty ? `<span class="q">${esc(x.ing.qty)}</span>` : ''}</li>`;
+  }).join('') : '<li><span class="nm hint">Sin ingredientes cargados</span></li>';
+  $('#rv-missing').innerHTML = rs.missing.length ? `<div class="missing-box"><span>Te falta: ${esc(rs.missing.map(x => x.ing.name).join(', '))}</span><button class="btn" data-act="missing-to-shop">Agregar a Compras</button></div>` : '';
+  $('#rv-steps').textContent = r.steps || ''; $('#rv-steps-wrap').hidden = !r.steps;
+  $('#rv-notes').textContent = r.notes || ''; $('#rv-notes-wrap').hidden = !r.notes;
+  $('#recipe-view').hidden = false;
+}
+function closeRecipe() { $('#recipe-view').hidden = true; viewingRecipe = null; }
+
+function missingToShop() {
+  const r = S.recipes.find(x => x.id === viewingRecipe); if (!r) return;
+  const rs = recipeStatus(r); let added = 0, already = 0;
+  for (const x of rs.missing) {
+    const prods = S.items.filter(p => ingMatches(x.ing.name, p.name));
+    if (prods.some(p => (+p.quantity || 0) <= 0)) { already++; continue; } // agotado: ya está en Compras
+    if (prods.length) { // only expired stock left: put the first one in Compras
+      const p = prods[0];
+      put('items', Object.assign({}, p, {minQty: Math.max(+p.minQty || 0, (+p.quantity || 0) + 1), updatedAt: new Date().toISOString()}));
+      added++; continue;
+    }
+    const name = x.ing.name.trim(); const now = new Date().toISOString();
+    put('items', {id: uid(), name: name.charAt(0).toUpperCase() + name.slice(1), quantity: 0, unit: '', categoryId: '', locationId: '', expiry: '', minQty: 1, notes: 'Agregado desde la receta “' + r.name + '”', createdAt: now, updatedAt: now});
+    added++;
+  }
+  toast(added ? `Agregado a Compras: ${added}${already ? ` (y ${already} ya estaba)` : ''}` : 'Ya estaba todo en Compras');
+  openRecipe(r.id);
+}
+
+function ingRowHTML(i) {
+  i = i || {};
+  return `<div class="ing-row"><input class="ing-name" list="dl-prod" placeholder="Ingrediente" maxlength="60" value="${esc(i.name || '')}" aria-label="Ingrediente"><input class="ing-qty" placeholder="Cantidad" maxlength="30" value="${esc(i.qty || '')}" aria-label="Cantidad"><label class="ing-opt"><input type="checkbox" ${i.optional ? 'checked' : ''}> opcional</label><button type="button" class="icon-btn" data-ing-del aria-label="Quitar ingrediente">✕</button></div>`;
+}
+function openRecipeForm(id) {
+  const r = id ? S.recipes.find(x => x.id === id) : null;
+  editingRecipe = r ? r.id : null;
+  $('#rf-title').textContent = r ? 'Editar receta' : 'Nueva receta';
+  $('#r-name').value = r ? r.name : '';
+  $('#r-serv').value = r && r.servings ? r.servings : '';
+  $('#r-min').value = r && r.minutes ? r.minutes : '';
+  const ings = r && Array.isArray(r.ingredients) && r.ingredients.length ? r.ingredients : [{}, {}, {}];
+  $('#r-ings').innerHTML = ings.map(ingRowHTML).join('');
+  $('#r-steps').value = r ? (r.steps || '') : '';
+  $('#r-notes').value = r ? (r.notes || '') : '';
+  const del = $('#r-del'); del.hidden = !r; del.classList.remove('confirm'); del.textContent = 'Eliminar';
+  closeRecipe();
+  $('#recipe-modal').hidden = false;
+  setTimeout(() => $('#r-name').focus(), 50);
+}
+function closeRecipeForm() { $('#recipe-modal').hidden = true; editingRecipe = null; }
+function saveRecipe() {
+  const name = $('#r-name').value.trim();
+  if (!name) { $('#r-name').focus(); toast('Poné el nombre de la receta'); return; }
+  const ingredients = [...document.querySelectorAll('#r-ings .ing-row')].map(row => ({
+    name: row.querySelector('.ing-name').value.trim(), qty: row.querySelector('.ing-qty').value.trim(), optional: row.querySelector('.ing-opt input').checked
+  })).filter(i => i.name);
+  const prev = editingRecipe ? S.recipes.find(x => x.id === editingRecipe) : null;
+  const now = new Date().toISOString();
+  const r = {id: editingRecipe || uid(), name, servings: num($('#r-serv').value), minutes: num($('#r-min').value), ingredients,
+    steps: $('#r-steps').value.trim().slice(0, 8000), notes: $('#r-notes').value.trim().slice(0, 2000), createdAt: prev && prev.createdAt || now, updatedAt: now};
+  put('recipes', r);
+  closeRecipeForm();
+  toast(prev ? 'Receta actualizada' : `“${name}” guardada`);
+  openRecipe(r.id);
+}
+function saveBasicos(list) { put('settings', {id: 'basicos', items: list.slice(0, 60), updatedAt: new Date().toISOString()}); }
 
 /* ---------- actions ---------- */
 let toastT;
@@ -965,7 +1199,7 @@ function importBackup() {
   let d;
   try { d = JSON.parse($('#import-text').value); } catch (e) { toast('Ese texto no es un respaldo válido'); return; }
   let n = 0;
-  for (const coll of ['categories', 'locations', 'items']) {
+  for (const coll of ['categories', 'locations', 'items', 'recipes']) {
     for (const x of (Array.isArray(d && d[coll]) ? d[coll] : [])) {
       if (!x || typeof x !== 'object' || typeof x.name !== 'string' || !x.name.trim()) continue;
       const id = typeof x.id === 'string' && /^[\w-]{1,80}$/.test(x.id) ? x.id : uid();
@@ -998,6 +1232,15 @@ document.addEventListener('click', e => {
   }
   const act = t.dataset.act;
   if (act === 'new') return openForm(null);
+  if (t.dataset.recipe) return openRecipe(t.dataset.recipe);
+  if (act === 'new-recipe') return openRecipeForm(null);
+  if (act === 'edit-recipe') return openRecipeForm(viewingRecipe);
+  if (act === 'close-recipe') return closeRecipe();
+  if (act === 'close-recipe-form') { const back = editingRecipe; closeRecipeForm(); if (back) openRecipe(back); return; }
+  if (act === 'missing-to-shop') return missingToShop();
+  if (act === 'add-ing') { $('#r-ings').insertAdjacentHTML('beforeend', ingRowHTML()); const all = document.querySelectorAll('#r-ings .ing-name'); all[all.length - 1].focus(); return; }
+  if (t.hasAttribute('data-ing-del')) { const rows = document.querySelectorAll('#r-ings .ing-row'); if (rows.length > 1) t.closest('.ing-row').remove(); else t.closest('.ing-row').querySelectorAll('input').forEach(i => i.type === 'checkbox' ? i.checked = false : i.value = ''); return; }
+  if (t.dataset.basicoDel !== undefined) { const l = basicos().slice(); l.splice(+t.dataset.basicoDel, 1); saveBasicos(l); return; }
   if (act === 'close') return closeForm();
   if (act === 'seed') return seed();
   if (act === 'copy-shop') return copyText(shopText(), '#shop-fallback');
@@ -1034,7 +1277,32 @@ $('#casas-list').addEventListener('change', e => { const inp = e.target.closest(
 $('#casas-modal').addEventListener('mousedown', e => { if (e.target.id === 'casas-modal') { PENDING_INVITE = null; closeCasas(); } });
 $('#item-form').addEventListener('submit', e => { e.preventDefault(); saveForm(false); });
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeForm(); });
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#modal').hidden) closeForm(); else if (!$('#casas-modal').hidden) { PENDING_INVITE = null; closeCasas(); } });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#modal').hidden) closeForm(); else if (!$('#recipe-modal').hidden) closeRecipeForm(); else if (!$('#recipe-view').hidden) closeRecipe(); else if (!$('#casas-modal').hidden) { PENDING_INVITE = null; closeCasas(); } });
+$('#recipe-form').addEventListener('submit', e => { e.preventDefault(); saveRecipe(); });
+$('#r-del').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (!b.classList.contains('confirm')) { b.classList.add('confirm'); b.textContent = '¿Seguro? Eliminar'; return; }
+  const id = editingRecipe; closeRecipeForm(); remove('recipes', id); toast('Receta eliminada');
+});
+$('#recipe-view').addEventListener('mousedown', e => { if (e.target.id === 'recipe-view') closeRecipe(); });
+$('#recipe-modal').addEventListener('mousedown', e => { if (e.target.id === 'recipe-modal') closeRecipeForm(); });
+$('#r-q').addEventListener('input', e => { UI.rq = e.target.value; renderRecipes(); });
+$('#basico-add').addEventListener('submit', e => {
+  e.preventDefault(); const v = cleanName(e.target.elements.b.value); if (!v) return;
+  const l = basicos(); if (l.some(x => norm(x) === norm(v))) { toast('Ya está en la lista'); return; }
+  saveBasicos(l.concat(v.charAt(0).toUpperCase() + v.slice(1))); e.target.reset();
+});
+// pasting a whole ingredient list into one field splits it into rows
+$('#r-ings').addEventListener('paste', e => {
+  const inp = e.target.closest('.ing-name'); if (!inp) return;
+  const text = (e.clipboardData || window.clipboardData).getData('text');
+  const lines = text.split(/\r?\n/).map(l => l.replace(/^\s*(?:[-•*·]|\d+[.)])\s*/, '').trim()).filter(Boolean);
+  if (lines.length < 2) return;
+  e.preventDefault();
+  const row = inp.closest('.ing-row');
+  inp.value = lines[0];
+  row.insertAdjacentHTML('afterend', lines.slice(1).map(n => ingRowHTML({name: n})).join(''));
+});
 
 $('#f-q').addEventListener('input', e => { UI.q = e.target.value; renderInv(); });
 $('#f-cat').addEventListener('change', e => { UI.cat = e.target.value; renderInv(); });
