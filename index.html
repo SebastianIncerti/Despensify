@@ -198,6 +198,31 @@ details.basicos summary{cursor:pointer;font-weight:600}
   #recipe-form .sheet-actions [data-act=close-recipe-form]{order:2}
   #recipe-form #r-del{order:3}
 }
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.top-actions .btn svg,.btn svg{vertical-align:-3px}
+.mic-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0 14px}
+.mic-btn{width:76px;height:76px;border-radius:50%;border:0;background:var(--accent);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(50,70,30,.3)}
+.mic-btn:hover{filter:brightness(1.07)}
+.mic-btn.on{background:var(--bad);animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(176,63,43,.45)}100%{box-shadow:0 0 0 18px rgba(176,63,43,0)}}
+@media (prefers-reduced-motion:reduce){.mic-btn.on{animation:none;outline:4px solid var(--bad-soft)}}
+.mic-status{font-size:.9rem;color:var(--ink2);text-align:center;max-width:360px;min-height:2.6em}
+.mic-status.bad{color:var(--bad)}
+#q-text{font-size:16px}
+.q-row{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
+.q-top{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.q-top .q-name{flex:1;width:0;font-weight:600}
+.q-row input,.q-row select{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 9px;min-width:0;width:100%}
+.q-grid{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.2fr);gap:6px}
+.q-target{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.q-target select{width:auto;max-width:100%;font-size:.85rem}
+.q-note{font-size:.8rem;color:var(--muted)}
+.q-note.warn{color:var(--warn)}
+.fab-mic{bottom:88px!important;width:50px!important;height:50px!important;right:22px!important;background:var(--card)!important;color:var(--accent)!important;border:1px solid var(--line)!important;box-shadow:0 6px 16px rgba(50,40,20,.18)!important}
+@media (max-width:520px){
+  .q-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #v-shop .top-actions{width:100%}
+}
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{transform:translateY(14px);opacity:0}}
 
@@ -217,7 +242,7 @@ details textarea{width:100%;min-height:110px;margin:8px 0;border:1px solid var(-
   .filters{grid-template-columns:1fr 1fr}
   .filters #f-q{grid-column:1/-1}
   .cfg-grid{grid-template-columns:minmax(0,1fr)}
-  .top .btn.primary{display:none}
+  .top .btn.primary,.top .top-actions [data-act=quick]{display:none}
   .fab{display:flex;position:fixed;right:18px;bottom:20px;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:2rem;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(50,70,30,.35);cursor:pointer;z-index:10}
   .modal{align-items:flex-end;padding:0}
   .sheet{border-radius:18px 18px 0 0;max-height:92vh}
@@ -229,7 +254,7 @@ details textarea{width:100%;min-height:110px;margin:8px 0;border:1px solid var(-
 <div class="wrap">
   <header class="top">
     <div class="brand"><h1 class="logo"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><path d="M15 10 H30 A22 22 0 0 1 30 54 H15 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"></path><line x1="15" y1="25" x2="50.5" y2="25" stroke="currentColor" stroke-width="4.5"></line><line x1="15" y1="39" x2="50.5" y2="39" stroke="currentColor" stroke-width="4.5"></line></svg>Despensify</h1><button class="casa-btn" id="casa-btn" data-act="casas" hidden><span id="casa-name"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><span id="sync" class="sync">Conectando…</span></div>
-    <button class="btn primary" data-act="new">+ Agregar producto</button>
+    <div class="top-actions"><button class="btn" data-act="quick"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg> Carga rápida</button><button class="btn primary" data-act="new">+ Agregar producto</button></div>
   </header>
   <nav class="tabs" id="tabs">
     <button data-tab="inv" class="on">🧺 Inventario</button>
@@ -299,7 +324,7 @@ details textarea{width:100%;min-height:110px;margin:8px 0;border:1px solid var(-
     <section id="v-shop" hidden>
       <div class="row-between">
         <h2>Lista de compras</h2>
-        <button class="btn" data-act="copy-shop">📋 Copiar lista</button>
+        <div class="top-actions"><button class="btn" data-act="quick"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg> Cargar lo que compré</button><button class="btn" data-act="copy-shop">📋 Copiar lista</button></div>
       </div>
       <p class="hint">Productos agotados o que llegaron al stock mínimo que les definiste.</p>
       <div id="shop-list"></div>
@@ -360,6 +385,7 @@ details textarea{width:100%;min-height:110px;margin:8px 0;border:1px solid var(-
   </main>
 </div>
 
+<button class="fab fab-mic" data-act="quick" aria-label="Carga rápida por voz"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button>
 <button class="fab" data-act="new" aria-label="Agregar producto">+</button>
 
 <div class="modal" id="casas-modal" hidden>
@@ -374,6 +400,30 @@ details textarea{width:100%;min-height:110px;margin:8px 0;border:1px solid var(-
     <form id="casa-join" class="add-row"><input name="link" placeholder="Pegá el link que te compartieron" required aria-label="Link de la casa"><button class="btn">Sumarme</button></form>
     <p class="hint">También podés abrir directamente el link que te mandaron.</p>
     <div class="sheet-actions"><span class="sp"></span><button type="button" class="btn" data-act="close-casas">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="modal" id="quick-modal" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="q-title">
+    <h2 id="q-title">Carga rápida</h2>
+    <div id="q-step1">
+      <div class="mic-wrap" id="mic-wrap">
+        <button type="button" class="mic-btn" id="mic-btn" aria-label="Hablar"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button>
+        <div class="mic-status" id="mic-status" role="status">Tocá el micrófono y decí todo lo que querés cargar</div>
+      </div>
+      <div class="field">
+        <label for="q-text">Lo que querés cargar</label>
+        <textarea id="q-text" rows="4" placeholder="Ej: dos kilos de arroz, tres latas de atún, una leche que vence el 20 de diciembre en la heladera"></textarea>
+        <small id="q-hint">Podés decir cantidades, unidades, cuándo vence y dónde lo guardás. También podés escribirlo, o usar el micrófono del teclado.</small>
+      </div>
+      <div class="sheet-actions"><span class="sp"></span><button type="button" class="btn ghost" data-act="close-quick">Cancelar</button><button type="button" class="btn primary" data-act="quick-review">Revisar →</button></div>
+    </div>
+    <div id="q-step2" hidden>
+      <p class="hint" id="q-summary"></p>
+      <div id="q-rows"></div>
+      <button type="button" class="btn ghost add-ing" data-act="quick-add-row">+ Otro producto</button>
+      <div class="sheet-actions"><button type="button" class="btn ghost" data-act="quick-back">← Volver</button><span class="sp"></span><button type="button" class="btn primary" id="q-save" data-act="quick-save">Guardar</button></div>
+    </div>
   </div>
 </div>
 
@@ -959,9 +1009,11 @@ function render() {
   $('#b-exp').textContent = expN || '';
   const lowN = S.items.filter(isLow).length;
   $('#b-shop').textContent = lowN || '';
-  const fab = $('.fab'); fab.dataset.act = UI.tab === 'rec' ? 'new-recipe' : 'new'; fab.setAttribute('aria-label', UI.tab === 'rec' ? 'Nueva receta' : 'Agregar producto');
+  const fab = $('.fab:not(.fab-mic)'); fab.dataset.act = UI.tab === 'rec' ? 'new-recipe' : 'new'; fab.setAttribute('aria-label', UI.tab === 'rec' ? 'Nueva receta' : 'Agregar producto');
   document.querySelectorAll('[data-act="new"]').forEach(b => b.hidden = readOnly || setup);
   fab.hidden = readOnly || setup;
+  $('.fab-mic').hidden = readOnly || setup || UI.tab === 'rec' || UI.tab === 'cfg';
+  document.querySelectorAll('.top-actions [data-act="quick"]').forEach(b => b.hidden = readOnly || setup);
   if (setup) return;
   $('#dl-cat').innerHTML = [...S.categories].sort(byName).map(c => `<option value="${esc(c.name)}">`).join('');
   $('#dl-prod').innerHTML = [...new Set(S.items.map(i => String(i.name || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')).map(n => `<option value="${esc(n)}">`).join('');
@@ -973,6 +1025,389 @@ function render() {
   if (UI.tab === 'rec') renderRecipes();
   const canN = S.recipes.filter(r => recipeStatus(r).missing.length === 0).length;
   $('#b-rec').textContent = canN || '';
+}
+
+/* QUICK-PARSER START */
+// Turns a spoken or typed sentence into pantry items, e.g.
+// "dos kilos de arroz tres latas de atún una leche que vence el 20 de diciembre en la heladera"
+// → [{name:'Arroz', qty:2, unit:'kg'}, {name:'Atún', qty:3, unit:'latas'}, {name:'Leche', qty:1, expiry:'2026-12-20', loc:'Heladera'}]
+// Speech recognition rarely adds commas, so a new quantity also starts a new item.
+const QP = (() => {
+  const nrm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const NUM = {un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
+    once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19,
+    veinte: 20, veintiun: 21, veintiuno: 21, veintiuna: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25,
+    veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60,
+    setenta: 70, ochenta: 80, noventa: 90, cien: 100, ciento: 100, doscientos: 200, doscientas: 200, trescientos: 300,
+    trescientas: 300, cuatrocientos: 400, cuatrocientas: 400, quinientos: 500, quinientas: 500, mil: 1000};
+  const UNIT_LIST = [
+    [['kilo', 'kilos', 'kg', 'kgs', 'k', 'quilo', 'quilos', 'kilogramo', 'kilogramos'], 'kg'],
+    [['gramo', 'gramos', 'gr', 'grs', 'g'], 'g'],
+    [['litro', 'litros', 'lt', 'lts', 'l'], 'L'],
+    [['mililitro', 'mililitros', 'ml', 'cc'], 'ml'],
+    [['lata', 'latas'], 'latas'], [['paquete', 'paquetes', 'paq', 'pack', 'packs'], 'paquetes'],
+    [['frasco', 'frascos'], 'frascos'], [['botella', 'botellas'], 'botellas'], [['caja', 'cajas'], 'cajas'],
+    [['bolsa', 'bolsas'], 'bolsas'], [['sobre', 'sobres'], 'sobres'], [['unidad', 'unidades', 'u'], 'unidades'],
+    [['atado', 'atados'], 'atados'], [['bandeja', 'bandejas'], 'bandejas'], [['rollo', 'rollos'], 'rollos'],
+    [['sachet', 'sachets'], 'sachets'], [['pote', 'potes'], 'potes'], [['tableta', 'tabletas'], 'tabletas'],
+    [['bidon', 'bidones'], 'bidones'], [['maple', 'maples'], 'maples'],
+  ];
+  const UNIT = new Map(); UNIT_LIST.forEach(([ws, u]) => ws.forEach(w => UNIT.set(w, u)));
+  const SHORT_UNITS = new Set(['k', 'g', 'l', 'u', 'gr', 'lt', 'cc', 'ml', 'kg']); // only valid right after a number
+  const MESES = {enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, setiembre: 9,
+    octubre: 10, noviembre: 11, diciembre: 12, ene: 1, feb: 2, abr: 4, jun: 6, jul: 7, ago: 8, sep: 9, sept: 9, set: 9, oct: 10, nov: 11, dic: 12};
+  const TRIGGER = new Set(['vence', 'vencen', 'vencimiento', 'venc', 'vto', 'caduca', 'caducan', 'hasta', 'expira', 'expiran']);
+  const LEAD = new Set(['de', 'del', 'el', 'la', 'los', 'las', 'unos', 'unas', 'y', 'e', 'que', 'tambien', 'ademas', 'agrega', 'agregar',
+    'agregue', 'agregame', 'compre', 'compramos', 'tengo', 'tenemos', 'hay', 'pone', 'poner', 'pon', 'carga', 'cargar', 'carga', 'anota',
+    'anotar', 'anotame', 'mas', 'otro', 'otra', 'otros', 'otras', 'con', 'despues', 'luego', 'tambien', 'quiero', 'sumar', 'suma']);
+  const TRAIL = new Set(['de', 'del', 'y', 'e', 'que', 'con', 'en', 'el', 'la', 'los', 'las', 'a', 'al', 'para', 'tambien']);
+  const PREP = new Set(['en', 'a', 'al', 'para']);
+  const ART = new Set(['la', 'el', 'los', 'las']);
+  const DEFAULT_LOCS = {heladera: 'Heladera', nevera: 'Heladera', refrigerador: 'Heladera', refri: 'Heladera', freezer: 'Freezer',
+    congelador: 'Freezer', alacena: 'Alacena', despensa: 'Despensa', cocina: 'Cocina', lavadero: 'Lavadero', bano: 'Baño',
+    placard: 'Placard', aparador: 'Aparador'};
+
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const lastDay = (y, m) => new Date(y, m, 0).getDate();
+  function mkDate(today, day, month, year) {
+    if (!(month >= 1 && month <= 12)) return null;
+    let y = year;
+    if (y != null && y < 100) y += 2000;
+    if (y == null) {
+      y = today.getFullYear();
+      const cand = new Date(y, month - 1, Math.min(day, lastDay(y, month)));
+      if (cand < new Date(today.getFullYear(), today.getMonth(), today.getDate() - 60)) y++; // "20/1" said in December → next year
+    }
+    if (!(day >= 1 && day <= lastDay(y, month))) return null;
+    return iso(new Date(y, month - 1, day));
+  }
+  const addDays = (today, n) => iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + n));
+  const addMonths = (today, n) => { const y = today.getFullYear(), m = today.getMonth() + n; const ny = y + Math.floor(m / 12), nm = ((m % 12) + 12) % 12;
+    return iso(new Date(ny, nm, Math.min(today.getDate(), lastDay(ny, nm + 1)))); };
+
+  function tokenize(seg) {
+    const raw = seg.replace(/(\d)([a-zA-Z])/g, '$1 $2').replace(/[¿¡"“”«»()!?:]/g, ' ').split(/\s+/).filter(Boolean)
+      .map(t => t.replace(/^[-–—•*]+|[.]+$/g, '')).filter(Boolean);
+    return {raw, n: raw.map(nrm)};
+  }
+
+  function parse(text, ctx) {
+    ctx = ctx || {};
+    const today = ctx.today ? new Date(ctx.today) : new Date();
+    const locNames = {};
+    Object.keys(DEFAULT_LOCS).forEach(k => locNames[k] = DEFAULT_LOCS[k]);
+    (ctx.locations || []).forEach(name => { const k = nrm(name).trim(); if (k) locNames[k] = name; });
+    // map default synonyms onto the user's own place names ("heladera" → their "Heladera")
+    Object.keys(DEFAULT_LOCS).forEach(k => { const own = (ctx.locations || []).find(n => nrm(n).trim() === nrm(DEFAULT_LOCS[k])); if (own) locNames[k] = own; });
+    const locKeys = Object.keys(locNames).map(k => ({k, w: k.split(/\s+/)})).sort((a, b) => b.w.length - a.w.length);
+
+    const items = [];
+    const segments = String(text || '').split(/\n|;|,(?!\d)|\.(?=\s|$)|\s[-–—]\s/);
+    for (const seg of segments) {
+      const {raw, n} = tokenize(seg);
+      const segItems = [];
+      let cur = null;
+      const fresh = () => ({nameT: [], qty: null, unit: null, expiry: null, loc: null, closed: false});
+      const flush = () => { if (cur && (cur.nameT.length || cur.qty != null || cur.expiry || cur.loc)) segItems.push(cur); cur = fresh(); };
+      cur = fresh();
+
+      const numAt = i => {
+        const w = n[i]; if (w == null) return null;
+        if (/^\d+([.,]\d+)?$/.test(w)) return {v: parseFloat(w.replace(',', '.')), len: 1};
+        if (/^\d+\/\d+$/.test(w)) { const [a, b] = w.split('/').map(Number); if (b && a < b) return {v: a / b, len: 1}; return null; }
+        if (w in NUM) {
+          let v = NUM[w], len = 1;
+          if (v >= 30 && v <= 90 && v % 10 === 0 && n[i + 1] === 'y' && NUM[n[i + 2]] != null && NUM[n[i + 2]] < 10) { v += NUM[n[i + 2]]; len = 3; }
+          else if ((w === 'ciento' || (v >= 200 && v < 1000)) && NUM[n[i + 1]] != null && NUM[n[i + 1]] < 100) { v += NUM[n[i + 1]]; len = 2; }
+          if (n[i + len] === 'mil') { v *= 1000; len++; }
+          return {v, len};
+        }
+        return null;
+      };
+      // a quantity: number, "medio", "un par", "(media) docena", "dos docenas"
+      const qtyAt = i => {
+        const w = n[i]; if (w == null) return null;
+        if ((w === 'medio' || w === 'media') && (n[i + 1] === 'docena')) return {v: 6, len: 2, unit: 'unidades'};
+        if (w === 'medio' || w === 'media') return {v: 0.5, len: 1};
+        if (w === 'docena' || w === 'docenas') return {v: 12, len: 1, unit: 'unidades'};
+        if ((w === 'un' || w === 'una') && n[i + 1] === 'par') return {v: 2, len: 2};
+        if (w === 'par' && i === 0) return {v: 2, len: 1};
+        const num = numAt(i); if (!num) return null;
+        let v = num.v, len = num.len, unit = null;
+        if (n[i + len] === 'docena' || n[i + len] === 'docenas') { v *= 12; len++; unit = 'unidades'; }
+        if (n[i + len] === 'y' && (n[i + len + 1] === 'medio' || n[i + len + 1] === 'media')) { v += 0.5; len += 2; }
+        return {v, len, unit};
+      };
+      const unitAt = (i, afterQty) => {
+        const w = n[i]; if (w == null || !UNIT.has(w)) return null;
+        if (!afterQty && SHORT_UNITS.has(w)) return null;
+        return {unit: UNIT.get(w), len: 1};
+      };
+      const dateAt = i => {
+        const w = n[i]; if (w == null) return null;
+        let j = i, trig = false;
+        if (TRIGGER.has(w)) { trig = true; j++; }
+        else if (w === 'que' && TRIGGER.has(n[i + 1])) { trig = true; j += 2; }
+        else if (w === 'fecha' && (n[i + 1] === 'de') && TRIGGER.has(n[i + 2])) { trig = true; j += 3; }
+        while (trig && ['el', 'la', 'para', 'a', 'al', 'los', 'las'].includes(n[j])) j++;
+        const t = n[j];
+        if (t == null) return trig ? {iso: null, len: j - i} : null;
+        let m;
+        // "20/12", "20-12" anywhere; "20.12" only after "vence" (so "1.5 litros" stays a quantity)
+        if ((m = (trig ? /^(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?$/ : /^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?$/).exec(t))) {
+          const d = mkDate(today, +m[1], +m[2], m[3] ? +m[3] : null); if (d) return {iso: d, len: j - i + 1};
+          return trig ? {iso: null, len: j - i + 1} : null;
+        }
+        if (!trig) return null;
+        if (t === 'hoy') return {iso: addDays(today, 0), len: j - i + 1};
+        if (t === 'manana') return {iso: addDays(today, 1), len: j - i + 1};
+        if (t === 'pasado' && n[j + 1] === 'manana') return {iso: addDays(today, 2), len: j - i + 2};
+        if ((t === 'semana' || t === 'mes') && n[j + 1] === 'que' && n[j + 2] === 'viene') return {iso: t === 'semana' ? addDays(today, 7) : addMonths(today, 1), len: j - i + 3};
+        if ((t === 'proxima' || t === 'proximo') && (n[j + 1] === 'semana' || n[j + 1] === 'mes')) return {iso: n[j + 1] === 'semana' ? addDays(today, 7) : addMonths(today, 1), len: j - i + 2};
+        if (t === 'fin' && n[j + 1] === 'de' && n[j + 2] in MESES) { const mo = MESES[n[j + 2]]; const y = today.getMonth() + 1 > mo + 1 ? today.getFullYear() + 1 : today.getFullYear(); return {iso: mkDate(today, lastDay(y, mo), mo, y), len: j - i + 3}; }
+        if (t === 'en' || t === 'dentro') {
+          let k = j + 1; if (t === 'dentro' && n[k] === 'de') k++;
+          const num = numAt(k) || ((n[k] === 'un' || n[k] === 'una') ? {v: 1, len: 1} : null);
+          const unitW = num ? n[k + num.len] : n[k];
+          const cnt = num ? num.v : 1;
+          if (/^dias?$/.test(unitW)) return {iso: addDays(today, cnt), len: k + (num ? num.len : 0) + 1 - i};
+          if (/^semanas?$/.test(unitW)) return {iso: addDays(today, 7 * cnt), len: k + (num ? num.len : 0) + 1 - i};
+          if (/^mes(es)?$/.test(unitW)) return {iso: addMonths(today, cnt), len: k + (num ? num.len : 0) + 1 - i};
+          if (/^anos?$/.test(unitW)) return {iso: addMonths(today, 12 * cnt), len: k + (num ? num.len : 0) + 1 - i};
+          if (unitW in MESES) { const mo = MESES[unitW]; const y = today.getMonth() + 1 > mo ? today.getFullYear() + 1 : today.getFullYear(); return {iso: mkDate(today, lastDay(y, mo), mo, y), len: k + 1 - i}; }
+          return {iso: null, len: j - i};
+        }
+        const num = numAt(j);
+        if (num && num.v >= 1 && num.v <= 31 && Number.isInteger(num.v)) {
+          let k = j + num.len; if (n[k] === 'de') k++;
+          if (n[k] in MESES) {
+            let mo = MESES[n[k]], year = null, len = k - i + 1;
+            if (n[k + 1] === 'de' && /^\d{4}$/.test(n[k + 2] || '')) { year = +n[k + 2]; len += 2; }
+            else if (/^\d{4}$/.test(n[k + 1] || '')) { year = +n[k + 1]; len += 1; }
+            const d = mkDate(today, num.v, mo, year); return {iso: d, len}; // impossible dates ("31 de febrero") are dropped, not kept in the name
+          }
+          // "vence el 20": this month, or next month if the day already passed
+          let y = today.getFullYear(), mo = today.getMonth() + 1;
+          if (num.v < today.getDate()) { mo++; if (mo > 12) { mo = 1; y++; } }
+          const d = mkDate(today, num.v, mo, y); if (d) return {iso: d, len: j - i + num.len};
+        }
+        if (t in MESES) { // "vence en marzo" / "vence marzo de 2027"
+          const mo = MESES[t]; let year = null, len = j - i + 1;
+          if (n[j + 1] === 'de' && /^\d{4}$/.test(n[j + 2] || '')) { year = +n[j + 2]; len += 2; }
+          const y = year || (today.getMonth() + 1 > mo ? today.getFullYear() + 1 : today.getFullYear());
+          return {iso: mkDate(today, lastDay(y, mo), mo, y), len};
+        }
+        return {iso: null, len: j - i};
+      };
+      const locAt = i => {
+        if (!PREP.has(n[i])) return null;
+        let j = i + 1; if (ART.has(n[j])) j++;
+        for (const {k, w} of locKeys) {
+          if (w.every((x, idx) => n[j + idx] === x)) return {name: locNames[k], len: j - i + w.length};
+        }
+        return null;
+      };
+
+      let i = 0;
+      while (i < n.length) {
+        const w = n[i];
+        if ((w === 'y' || w === 'e' || w === 'mas') && qtyAt(i + 1) && (cur.nameT.length || cur.qty != null)) { flush(); i++; continue; }
+        const d = dateAt(i); if (d) { if (d.iso) cur.expiry = d.iso; i += Math.max(1, d.len); continue; }
+        const l = locAt(i); if (l) { cur.loc = l.name; i += l.len; continue; }
+        const q = qtyAt(i);
+        if (q && !(cur.nameT.length && n[i - 1] === 'de' && !unitAt(i + q.len, true))) {
+          if (cur.nameT.length || cur.qty != null) flush();
+          cur.qty = q.v; if (q.unit) cur.unit = q.unit; i += q.len;
+          const u = unitAt(i, true); if (u) { cur.unit = u.unit; i += u.len; }
+          if (n[i] === 'y' && (n[i + 1] === 'medio' || n[i + 1] === 'media')) { cur.qty += 0.5; i += 2; }
+          if (n[i] === 'de' || n[i] === 'del') {
+            if (!cur.unit && segItems.length && segItems[segItems.length - 1].unit) cur.unit = segItems[segItems.length - 1].unit; // "tres latas de atún y dos de arvejas"
+            i++;
+          }
+          continue;
+        }
+        if (!cur.nameT.length && cur.unit == null) { const u = unitAt(i, false); if (u) { cur.unit = u.unit; if (cur.qty == null) cur.qty = 1; i += u.len; if (n[i] === 'de') i++; continue; } }
+        // "...que vencen en marzo y las puse en la alacena": once an item has a date or place,
+        // an "y" with no quantity after it is commentary, not more of the product name
+        if (w === 'y' && cur.nameT.length && (cur.expiry || cur.loc)) { cur.closed = true; i++; continue; }
+        if (cur.closed) { i++; continue; }
+        if (!cur.nameT.length && LEAD.has(w)) { i++; continue; }
+        cur.nameT.push(raw[i]); i++;
+      }
+      flush();
+      // "leche 2 litros": a quantity said after the name belongs to it
+      for (let k = 0; k < segItems.length; k++) {
+        const it = segItems[k];
+        if (!it.nameT.length && k > 0) {
+          const prev = segItems[k - 1];
+          if (prev.qty == null && it.qty != null) { prev.qty = it.qty; prev.unit = prev.unit || it.unit; }
+          prev.expiry = prev.expiry || it.expiry; prev.loc = prev.loc || it.loc;
+          segItems.splice(k, 1); k--;
+        }
+      }
+      items.push(...segItems);
+    }
+    return items.map(it => {
+      const t = it.nameT.slice();
+      while (t.length && LEAD.has(nrm(t[0]))) t.shift();
+      while (t.length && TRAIL.has(nrm(t[t.length - 1]))) t.pop();
+      let name = t.join(' ').replace(/\s+/g, ' ').trim();
+      if (name) name = name.charAt(0).toUpperCase() + name.slice(1);
+      return {name, qty: it.qty, unit: it.unit, expiry: it.expiry, loc: it.loc};
+    }).filter(it => it.name);
+  }
+  return {parse};
+})();
+/* QUICK-PARSER END */
+
+/* ---------- quick add (voice / text) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SR_LANGS = ['es-UY', 'es-419', 'es-ES'];
+let rec = null, listening = false, srLang = 0;
+const isStandaloneIOS = () => { try { return navigator.standalone === true; } catch (e) { return false; } };
+function micStatus(text, bad) { const el = $('#mic-status'); el.textContent = text; el.className = 'mic-status' + (bad ? ' bad' : ''); }
+function setMic(on) { listening = on; const b = $('#mic-btn'); b.classList.toggle('on', on); b.setAttribute('aria-label', on ? 'Dejar de escuchar' : 'Hablar'); }
+function micUnavailable(msg) {
+  $('#mic-btn').hidden = true;
+  micStatus(msg || 'Este navegador no tiene dictado por voz. Escribilo abajo, o usá el micrófono 🎤 del teclado del celular.');
+}
+function micStop() { try { if (rec) rec.abort(); } catch (e) {} rec = null; setMic(false); }
+function micStart() {
+  if (listening) { try { rec.stop(); } catch (e) {} return; }
+  if (!SR) return micUnavailable();
+  try { rec = new SR(); } catch (e) { return micUnavailable(); }
+  const r = rec;
+  r.lang = SR_LANGS[srLang]; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  const base = $('#q-text').value.replace(/\s+$/, '');
+  let finalTxt = '', gotSomething = false;
+  r.onresult = e => {
+    let interim = '';
+    for (let k = e.resultIndex; k < e.results.length; k++) {
+      const res = e.results[k];
+      if (res.isFinal) finalTxt += res[0].transcript + ' '; else interim += res[0].transcript;
+    }
+    gotSomething = true;
+    $('#q-text').value = (base ? base + '\n' : '') + (finalTxt + interim).trim();
+  };
+  r.onerror = e => {
+    if (r !== rec) return;
+    const err = e && e.error;
+    if (err === 'language-not-supported' && srLang < SR_LANGS.length - 1) { srLang++; setMic(false); rec = null; setTimeout(micStart, 50); return; }
+    if (err === 'not-allowed' || err === 'service-not-allowed') {
+      micStatus(isStandaloneIOS()
+        ? 'En el iPhone el dictado no funciona dentro de la app instalada. Usá el micrófono 🎤 del teclado, o abrí Despensify en Safari.'
+        : 'No tengo permiso para usar el micrófono. Habilitalo en la configuración del navegador, o usá el micrófono 🎤 del teclado.', true);
+    } else if (err === 'no-speech') micStatus('No escuché nada. Tocá el micrófono y probá de nuevo.', true);
+    else if (err === 'network') micStatus('El dictado necesita conexión a internet. Podés escribirlo abajo.', true);
+    else if (err === 'audio-capture') micStatus('No encontré un micrófono en este dispositivo.', true);
+    else if (err !== 'aborted') micStatus('El dictado falló. Probá de nuevo o escribilo abajo.', true);
+  };
+  r.onend = () => {
+    if (r !== rec) return;
+    setMic(false); rec = null;
+    if (gotSomething) micStatus('Listo. Tocá el micrófono para agregar más, o “Revisar”.');
+  };
+  try { r.start(); setMic(true); micStatus('Escuchando… decí por ejemplo “dos kilos de arroz y una leche que vence el viernes”'); }
+  catch (e) { rec = null; setMic(false); micStatus('No pude empezar a escuchar. Probá de nuevo.', true); }
+}
+
+function openQuick() {
+  micStop();
+  $('#q-step1').hidden = false; $('#q-step2').hidden = true;
+  $('#q-title').textContent = UI.tab === 'shop' ? 'Cargar lo que compré' : 'Carga rápida';
+  $('#mic-btn').hidden = !SR;
+  if (SR) micStatus('Tocá el micrófono y decí todo lo que querés cargar');
+  else micUnavailable();
+  $('#quick-modal').hidden = false;
+  if (!SR) setTimeout(() => $('#q-text').focus(), 50);
+}
+function closeQuick() { micStop(); $('#quick-modal').hidden = true; }
+
+const UNIT_FACTOR = {kg: ['mass', 1000], g: ['mass', 1], l: ['vol', 1000], ml: ['vol', 1]};
+const unitKey = u => { const k = norm(u).replace(/s$/, ''); return {kilo: 'kg', kg: 'kg', gramo: 'g', g: 'g', gr: 'g', litro: 'l', l: 'l', lt: 'l', ml: 'ml', mililitro: 'ml', unidade: 'unidades', unidad: 'unidades', u: 'unidades'}[k] || k; };
+// convert qty from one unit to another; null when they are not comparable (kg vs paquetes)
+function convQty(q, from, to) {
+  if (!from || !to) return q;
+  const a = unitKey(from), b = unitKey(to); if (a === b) return q;
+  const fa = UNIT_FACTOR[a], fb = UNIT_FACTOR[b];
+  if (fa && fb && fa[0] === fb[0]) return Math.round(q * fa[1] / fb[1] * 1000) / 1000;
+  return null;
+}
+function quickCandidates(name) {
+  if (!name.trim()) return [];
+  const exact = S.items.filter(p => norm(p.name) === norm(name));
+  const near = S.items.filter(p => !exact.includes(p) && (ingMatches(name, p.name) || ingMatches(p.name, name)));
+  return exact.concat(near.sort(byName)).slice(0, 6);
+}
+function quickRowHTML(it, idx) {
+  const cands = quickCandidates(it.name || '');
+  const sel = it.match !== undefined ? it.match : (cands.length && (norm(cands[0].name) === norm(it.name) || cands.length === 1) ? cands[0].id : '');
+  const opts = `<option value="">Producto nuevo</option>` + cands.map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>Sumar a: ${esc(p.name)} (${fmtQ(p.quantity)} ${esc(p.unit || 'u.')})</option>`).join('');
+  return `<div class="q-row" data-i="${idx}">
+    <div class="q-top"><input class="q-name" value="${esc(it.name || '')}" maxlength="80" placeholder="Producto" aria-label="Producto"><button type="button" class="icon-btn" data-q-del aria-label="Descartar">✕</button></div>
+    <div class="q-grid">
+      <input class="q-qty" type="number" min="0" step="any" inputmode="decimal" value="${it.qty != null ? esc(it.qty) : ''}" placeholder="1" aria-label="Cantidad">
+      <input class="q-unit" list="dl-unit" value="${esc(it.unit || '')}" placeholder="Unidad" aria-label="Unidad">
+      <input class="q-exp" type="date" value="${esc(it.expiry || '')}" aria-label="Vence el">
+      <input class="q-loc" list="dl-loc" value="${esc(it.loc || '')}" placeholder="Lugar" aria-label="Dónde se guarda">
+    </div>
+    <div class="q-target"><select class="q-match" aria-label="Producto nuevo o sumar a uno existente">${opts}</select><span class="q-note"></span></div>
+  </div>`;
+}
+function quickNote(row) {
+  const note = row.querySelector('.q-note'), id = row.querySelector('.q-match').value;
+  const p = id && S.items.find(x => x.id === id);
+  const q = num(row.querySelector('.q-qty').value) || 1, u = row.querySelector('.q-unit').value.trim();
+  if (!p) { note.textContent = ''; note.className = 'q-note'; return; }
+  const add = convQty(q, u || p.unit, p.unit);
+  if (add == null) { note.textContent = `Ojo: en la despensa está en ${p.unit || 'unidades'}, no en ${u}`; note.className = 'q-note warn'; return; }
+  note.textContent = `Quedaría en ${fmtQ((+p.quantity || 0) + add)} ${p.unit || u || 'u.'}`; note.className = 'q-note';
+}
+function quickReview() {
+  micStop();
+  const text = $('#q-text').value;
+  const items = QP.parse(text, {locations: S.locations.map(l => l.name)});
+  if (!items.length) { micStatus(text.trim() ? 'No encontré productos en eso. Probá algo como “dos kilos de arroz”.' : 'Primero decí o escribí lo que querés cargar.', true); return; }
+  $('#q-rows').innerHTML = items.map(quickRowHTML).join('');
+  $('#q-rows').querySelectorAll('.q-row').forEach(quickNote);
+  quickSummary();
+  $('#q-step1').hidden = true; $('#q-step2').hidden = false;
+}
+function quickSummary() {
+  const rows = [...document.querySelectorAll('#q-rows .q-row')];
+  const sum = rows.filter(r => r.querySelector('.q-match').value).length;
+  $('#q-summary').textContent = rows.length
+    ? `Entendí ${rows.length} producto${rows.length > 1 ? 's' : ''}${sum ? ` (${sum} se suma${sum > 1 ? 'n' : ''} a lo que ya tenés)` : ''}. Revisá y corregí lo que haga falta.`
+    : 'No quedó ningún producto.';
+  $('#q-save').textContent = rows.length ? `Guardar ${rows.length}` : 'Guardar';
+  $('#q-save').disabled = !rows.length;
+}
+async function quickSave() {
+  const rows = [...document.querySelectorAll('#q-rows .q-row')];
+  let created = 0, summed = 0;
+  for (const row of rows) {
+    const name = row.querySelector('.q-name').value.trim(); if (!name) continue;
+    const qRaw = row.querySelector('.q-qty').value, q = qRaw === '' ? 1 : num(qRaw);
+    const unit = row.querySelector('.q-unit').value.trim(), exp = row.querySelector('.q-exp').value, loc = row.querySelector('.q-loc').value.trim();
+    const id = row.querySelector('.q-match').value, p = id && S.items.find(x => x.id === id);
+    const now = new Date().toISOString();
+    if (p) {
+      const had = +p.quantity || 0, conv = convQty(q, unit || p.unit, p.unit), add = conv == null ? q : conv;
+      let expiry = p.expiry || '';
+      if (exp) expiry = (had > 0 && p.expiry && !isExpired(p) && p.expiry < exp) ? p.expiry : exp; // keep the soonest date that still applies
+      else if (had <= 0) expiry = ''; // the old date belonged to stock that ran out
+      const locationId = p.locationId || await resolveRef('locations', loc, '📍');
+      put('items', Object.assign({}, p, {quantity: Math.round((had + add) * 1000) / 1000, unit: p.unit || unit, expiry, locationId, updatedAt: now}));
+      summed++;
+    } else {
+      const locationId = await resolveRef('locations', loc, '📍');
+      put('items', {id: uid(), name: name.charAt(0).toUpperCase() + name.slice(1), quantity: q, unit, categoryId: '', locationId, expiry: exp, minQty: 0, notes: '', createdAt: now, updatedAt: now});
+      created++;
+    }
+  }
+  closeQuick(); $('#q-text').value = '';
+  const parts = []; if (created) parts.push(`${created} nuevo${created > 1 ? 's' : ''}`); if (summed) parts.push(`${summed} sumado${summed > 1 ? 's' : ''}`);
+  toast(parts.length ? 'Listo: ' + parts.join(' y ') : 'No se cargó nada');
 }
 
 /* ---------- recipes ---------- */
@@ -1232,6 +1667,14 @@ document.addEventListener('click', e => {
   }
   const act = t.dataset.act;
   if (act === 'new') return openForm(null);
+  if (act === 'quick') return openQuick();
+  if (act === 'close-quick') return closeQuick();
+  if (act === 'quick-review') return quickReview();
+  if (act === 'quick-back') { $('#q-step2').hidden = true; $('#q-step1').hidden = false; micStatus(SR ? 'Tocá el micrófono para agregar más, o corregí el texto.' : ''); return; }
+  if (act === 'quick-save') return quickSave();
+  if (act === 'quick-add-row') { const n = document.querySelectorAll('#q-rows .q-row').length; $('#q-rows').insertAdjacentHTML('beforeend', quickRowHTML({name: ''}, n)); const all = document.querySelectorAll('#q-rows .q-name'); all[all.length - 1].focus(); quickSummary(); return; }
+  if (t.hasAttribute('data-q-del')) { t.closest('.q-row').remove(); quickSummary(); return; }
+  if (t.id === 'mic-btn') return micStart();
   if (t.dataset.recipe) return openRecipe(t.dataset.recipe);
   if (act === 'new-recipe') return openRecipeForm(null);
   if (act === 'edit-recipe') return openRecipeForm(viewingRecipe);
@@ -1277,8 +1720,20 @@ $('#casas-list').addEventListener('change', e => { const inp = e.target.closest(
 $('#casas-modal').addEventListener('mousedown', e => { if (e.target.id === 'casas-modal') { PENDING_INVITE = null; closeCasas(); } });
 $('#item-form').addEventListener('submit', e => { e.preventDefault(); saveForm(false); });
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeForm(); });
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#modal').hidden) closeForm(); else if (!$('#recipe-modal').hidden) closeRecipeForm(); else if (!$('#recipe-view').hidden) closeRecipe(); else if (!$('#casas-modal').hidden) { PENDING_INVITE = null; closeCasas(); } });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#quick-modal').hidden) closeQuick(); else if (!$('#modal').hidden) closeForm(); else if (!$('#recipe-modal').hidden) closeRecipeForm(); else if (!$('#recipe-view').hidden) closeRecipe(); else if (!$('#casas-modal').hidden) { PENDING_INVITE = null; closeCasas(); } });
 $('#recipe-form').addEventListener('submit', e => { e.preventDefault(); saveRecipe(); });
+$('#q-rows').addEventListener('input', e => {
+  const row = e.target.closest('.q-row'); if (!row) return;
+  if (e.target.classList.contains('q-name')) { // re-suggest which product to add to
+    const it = {name: e.target.value, match: ''}; const cands = quickCandidates(it.name);
+    const exact = cands.find(p => norm(p.name) === norm(it.name));
+    const sel = row.querySelector('.q-match');
+    sel.innerHTML = `<option value="">Producto nuevo</option>` + cands.map(p => `<option value="${esc(p.id)}" ${exact && p.id === exact.id ? 'selected' : ''}>Sumar a: ${esc(p.name)} (${fmtQ(p.quantity)} ${esc(p.unit || 'u.')})</option>`).join('');
+  }
+  quickNote(row); quickSummary();
+});
+$('#q-rows').addEventListener('change', e => { const row = e.target.closest('.q-row'); if (row) { quickNote(row); quickSummary(); } });
+$('#quick-modal').addEventListener('mousedown', e => { if (e.target.id === 'quick-modal') closeQuick(); });
 $('#r-del').addEventListener('click', e => {
   const b = e.currentTarget;
   if (!b.classList.contains('confirm')) { b.classList.add('confirm'); b.textContent = '¿Seguro? Eliminar'; return; }
