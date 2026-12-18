@@ -223,6 +223,15 @@ details.basicos summary{cursor:pointer;font-weight:600}
   .q-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   #v-shop .top-actions{width:100%}
 }
+.seg{display:flex;background:#f1ebde;border-radius:12px;padding:4px;gap:4px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:9px 10px;font-weight:600;cursor:pointer;color:var(--ink2);min-height:40px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.seg button[data-qmode=sub][aria-pressed=true]{color:var(--bad)}
+.q-row.q-miss{opacity:.65;background:#faf6ee}
+.q-row.q-miss .q-match{border-color:var(--bad-soft);color:var(--bad)}
+.q-fin{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--ink2);white-space:nowrap}
+.q-grid.sub{grid-template-columns:minmax(0,.8fr) minmax(0,1fr) auto}
+.q-mode-note{font-size:.85rem;color:var(--bad);font-weight:600;margin:0 0 8px}
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{transform:translateY(14px);opacity:0}}
 
@@ -407,18 +416,23 @@ details textarea{width:100%;min-height:110px;margin:8px 0;border:1px solid var(-
   <div class="sheet" role="dialog" aria-labelledby="q-title">
     <h2 id="q-title">Carga rápida</h2>
     <div id="q-step1">
+      <div class="seg" role="group" aria-label="Qué querés hacer">
+        <button type="button" data-qmode="add" aria-pressed="true">＋ Agregar</button>
+        <button type="button" data-qmode="sub" aria-pressed="false">－ Restar</button>
+      </div>
       <div class="mic-wrap" id="mic-wrap">
         <button type="button" class="mic-btn" id="mic-btn" aria-label="Hablar"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button>
         <div class="mic-status" id="mic-status" role="status">Tocá el micrófono y decí todo lo que querés cargar</div>
       </div>
       <div class="field">
-        <label for="q-text">Lo que querés cargar</label>
+        <label for="q-text" id="q-label">Lo que querés cargar</label>
         <textarea id="q-text" rows="4" placeholder="Ej: dos kilos de arroz, tres latas de atún, una leche que vence el 20 de diciembre en la heladera"></textarea>
         <small id="q-hint">Podés decir cantidades, unidades, cuándo vence y dónde lo guardás. También podés escribirlo, o usar el micrófono del teclado.</small>
       </div>
       <div class="sheet-actions"><span class="sp"></span><button type="button" class="btn ghost" data-act="close-quick">Cancelar</button><button type="button" class="btn primary" data-act="quick-review">Revisar →</button></div>
     </div>
     <div id="q-step2" hidden>
+      <p class="q-mode-note" id="q-mode-note" hidden></p>
       <p class="hint" id="q-summary"></p>
       <div id="q-rows"></div>
       <button type="button" class="btn ghost add-ing" data-act="quick-add-row">+ Otro producto</button>
@@ -1059,7 +1073,14 @@ const QP = (() => {
   const TRIGGER = new Set(['vence', 'vencen', 'vencimiento', 'venc', 'vto', 'caduca', 'caducan', 'hasta', 'expira', 'expiran']);
   const LEAD = new Set(['de', 'del', 'el', 'la', 'los', 'las', 'unos', 'unas', 'y', 'e', 'que', 'tambien', 'ademas', 'agrega', 'agregar',
     'agregue', 'agregame', 'compre', 'compramos', 'tengo', 'tenemos', 'hay', 'pone', 'poner', 'pon', 'carga', 'cargar', 'carga', 'anota',
-    'anotar', 'anotame', 'mas', 'otro', 'otra', 'otros', 'otras', 'con', 'despues', 'luego', 'tambien', 'quiero', 'sumar', 'suma']);
+    'anotar', 'anotame', 'mas', 'otro', 'otra', 'otros', 'otras', 'con', 'despues', 'luego', 'tambien', 'quiero', 'sumar', 'suma',
+    'use', 'usamos', 'usar', 'gaste', 'gastamos', 'consumi', 'consumimos', 'saque', 'sacamos', 'saca', 'sacar', 'comi', 'comimos',
+    'tome', 'tomamos', 'resta', 'restar', 'restale', 'quita', 'quitar', 'quitale', 'descontar', 'descontame', 'me', 'nos', 'hoy', 'ya']);
+  const SUB_VERBS = new Set(['use', 'usamos', 'usar', 'gaste', 'gastamos', 'consumi', 'consumimos', 'saque', 'sacamos', 'saca', 'sacar',
+    'comi', 'comimos', 'tome', 'tomamos', 'resta', 'restar', 'restale', 'quita', 'quitar', 'quitale', 'descontar', 'descontame',
+    'termine', 'terminamos', 'acabe', 'acabamos']);
+  const FINISH_VERBS = new Set(['termino', 'terminaron', 'acabo', 'acabaron']);
+  const FINISH_SELF = new Set(['termine', 'terminamos', 'acabe', 'acabamos']);
   const TRAIL = new Set(['de', 'del', 'y', 'e', 'que', 'con', 'en', 'el', 'la', 'los', 'las', 'a', 'al', 'para', 'tambien']);
   const PREP = new Set(['en', 'a', 'al', 'para']);
   const ART = new Set(['la', 'el', 'los', 'las']);
@@ -1107,8 +1128,8 @@ const QP = (() => {
       const {raw, n} = tokenize(seg);
       const segItems = [];
       let cur = null;
-      const fresh = () => ({nameT: [], qty: null, unit: null, expiry: null, loc: null, closed: false});
-      const flush = () => { if (cur && (cur.nameT.length || cur.qty != null || cur.expiry || cur.loc)) segItems.push(cur); cur = fresh(); };
+      const fresh = () => ({nameT: [], qty: null, unit: null, expiry: null, loc: null, closed: false, finish: false});
+      const flush = () => { if (cur && (cur.nameT.length || cur.qty != null || cur.expiry || cur.loc)) segItems.push(cur); const fin = cur && cur.finish && !cur.nameT.length; cur = fresh(); if (fin) cur.finish = true; };
       cur = fresh();
 
       const numAt = i => {
@@ -1212,6 +1233,14 @@ const QP = (() => {
       while (i < n.length) {
         const w = n[i];
         if ((w === 'y' || w === 'e' || w === 'mas') && qtyAt(i + 1) && (cur.nameT.length || cur.qty != null)) { flush(); i++; continue; }
+        // "se terminó la leche", "la leche se acabó", "no queda yerba", "no hay más azúcar", "terminé el café"
+        // said before a name ("…atún se terminó la leche") it starts a new item; said after ("la leche se terminó") it closes the current one
+        const finishAt = j => { while (['el', 'la', 'los', 'las', 'de', 'mas'].includes(n[j] || '')) j++; return n[j] != null && n[j] !== 'y' && n[j] !== 'e'; };
+        const startFinish = len => { if (cur.nameT.length && finishAt(i + len)) flush(); cur.finish = true; i += len; };
+        if (w === 'se' && FINISH_VERBS.has(n[i + 1])) { startFinish(2); continue; }
+        if (FINISH_SELF.has(w)) { startFinish(1); continue; }
+        if (w === 'no' && (n[i + 1] === 'queda' || n[i + 1] === 'quedan' || n[i + 1] === 'hay')) { startFinish(n[i + 2] === 'mas' ? 3 : 2); continue; }
+        if (w === 'sin' && i === 0) { cur.finish = true; i++; continue; }
         const d = dateAt(i); if (d) { if (d.iso) cur.expiry = d.iso; i += Math.max(1, d.len); continue; }
         const l = locAt(i); if (l) { cur.loc = l.name; i += l.len; continue; }
         const q = qtyAt(i);
@@ -1241,7 +1270,7 @@ const QP = (() => {
         if (!it.nameT.length && k > 0) {
           const prev = segItems[k - 1];
           if (prev.qty == null && it.qty != null) { prev.qty = it.qty; prev.unit = prev.unit || it.unit; }
-          prev.expiry = prev.expiry || it.expiry; prev.loc = prev.loc || it.loc;
+          prev.expiry = prev.expiry || it.expiry; prev.loc = prev.loc || it.loc; prev.finish = prev.finish || it.finish;
           segItems.splice(k, 1); k--;
         }
       }
@@ -1253,10 +1282,23 @@ const QP = (() => {
       while (t.length && TRAIL.has(nrm(t[t.length - 1]))) t.pop();
       let name = t.join(' ').replace(/\s+/g, ' ').trim();
       if (name) name = name.charAt(0).toUpperCase() + name.slice(1);
-      return {name, qty: it.qty, unit: it.unit, expiry: it.expiry, loc: it.loc};
+      const out = {name, qty: it.qty, unit: it.unit, expiry: it.expiry, loc: it.loc};
+      if (it.finish) out.finish = true;
+      return out;
     }).filter(it => it.name);
   }
-  return {parse};
+  // 'sub' when the sentence is about using things up ("usé…", "se terminó…", "no queda…"), else 'add'
+  function intent(text) {
+    const n = nrm(text).replace(/[^a-z0-9ñ\s]/g, ' ').split(/\s+/).filter(Boolean);
+    let k = 0; while (k < n.length && ['hoy', 'ya', 'me', 'nos', 'recien', 'tambien', 'y', 'che'].includes(n[k])) k++;
+    if (SUB_VERBS.has(n[k])) return 'sub';
+    for (let j = 0; j < n.length; j++) {
+      if (n[j] === 'se' && FINISH_VERBS.has(n[j + 1])) return 'sub';
+      if (n[j] === 'no' && (n[j + 1] === 'queda' || n[j + 1] === 'quedan' || (n[j + 1] === 'hay' && n[j + 2] === 'mas'))) return 'sub';
+    }
+    return 'add';
+  }
+  return {parse, intent};
 })();
 /* QUICK-PARSER END */
 
@@ -1307,17 +1349,31 @@ function micStart() {
     setMic(false); rec = null;
     if (gotSomething) micStatus('Listo. Tocá el micrófono para agregar más, o “Revisar”.');
   };
-  try { r.start(); setMic(true); micStatus('Escuchando… decí por ejemplo “dos kilos de arroz y una leche que vence el viernes”'); }
+  try { r.start(); setMic(true); micStatus(QMODE === 'sub' ? 'Escuchando… por ejemplo “usé medio kilo de arroz y se terminó la leche”' : 'Escuchando… decí por ejemplo “dos kilos de arroz y una leche que vence el viernes”'); }
   catch (e) { rec = null; setMic(false); micStatus('No pude empezar a escuchar. Probá de nuevo.', true); }
 }
 
+let QMODE = 'add', QMODE_MANUAL = false;
+const QUICK_COPY = {
+  add: {listen: 'Tocá el micrófono y decí todo lo que querés cargar', ph: 'Ej: dos kilos de arroz, tres latas de atún, una leche que vence el 20 de diciembre en la heladera',
+    label: 'Lo que querés cargar', hint: 'Podés decir cantidades, unidades, cuándo vence y dónde lo guardás. También podés escribirlo, o usar el micrófono del teclado.'},
+  sub: {listen: 'Tocá el micrófono y decí lo que usaste o lo que se terminó', ph: 'Ej: usé medio kilo de arroz y dos huevos, se terminó la leche',
+    label: 'Lo que usaste o se terminó', hint: 'Decí cuánto usaste de cada cosa, o “se terminó…” / “no queda…” para dejarlo en 0. También podés escribirlo.'},
+};
+function setQmode(m, manual) {
+  QMODE = m; if (manual) QMODE_MANUAL = true;
+  document.querySelectorAll('[data-qmode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.qmode === m)));
+  $('#q-text').placeholder = QUICK_COPY[m].ph; $('#q-label').textContent = QUICK_COPY[m].label; $('#q-hint').textContent = QUICK_COPY[m].hint;
+  $('#q-title').textContent = m === 'sub' ? 'Restar rápido' : (UI.tab === 'shop' ? 'Cargar lo que compré' : 'Carga rápida');
+  if (SR && !listening && $('#q-step2').hidden) micStatus(QUICK_COPY[m].listen);
+}
 function openQuick() {
   micStop();
+  QMODE_MANUAL = false;
   $('#q-step1').hidden = false; $('#q-step2').hidden = true;
-  $('#q-title').textContent = UI.tab === 'shop' ? 'Cargar lo que compré' : 'Carga rápida';
   $('#mic-btn').hidden = !SR;
-  if (SR) micStatus('Tocá el micrófono y decí todo lo que querés cargar');
-  else micUnavailable();
+  setQmode('add', false);
+  if (!SR) micUnavailable();
   $('#quick-modal').hidden = false;
   if (!SR) setTimeout(() => $('#q-text').focus(), 50);
 }
@@ -1339,7 +1395,46 @@ function quickCandidates(name) {
   const near = S.items.filter(p => !exact.includes(p) && (ingMatches(name, p.name) || ingMatches(p.name, name)));
   return exact.concat(near.sort(byName)).slice(0, 6);
 }
+function subOptions(cands, sel) {
+  return cands.length
+    ? cands.map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>Restar de: ${esc(p.name)} (${fmtQ(p.quantity)} ${esc(p.unit || 'u.')})</option>`).join('')
+    : '<option value="">No está en la despensa</option>';
+}
+function subRowHTML(it, idx) {
+  const cands = quickCandidates(it.name || '');
+  const exact = cands.find(p => norm(p.name) === norm(it.name));
+  const sel = exact ? exact.id : (cands[0] ? cands[0].id : '');
+  return `<div class="q-row ${cands.length ? '' : 'q-miss'}" data-i="${idx}">
+    <div class="q-top"><input class="q-name" value="${esc(it.name || '')}" maxlength="80" placeholder="Producto" aria-label="Producto"><button type="button" class="icon-btn" data-q-del aria-label="Descartar">✕</button></div>
+    <div class="q-grid sub">
+      <input class="q-qty" type="number" min="0" step="any" inputmode="decimal" value="${it.qty != null ? esc(it.qty) : ''}" placeholder="1" aria-label="Cantidad a restar" ${it.finish ? 'disabled' : ''}>
+      <input class="q-unit" list="dl-unit" value="${esc(it.unit || '')}" placeholder="Unidad" aria-label="Unidad" ${it.finish ? 'disabled' : ''}>
+      <label class="q-fin"><input type="checkbox" class="q-finish" ${it.finish ? 'checked' : ''}> Se terminó</label>
+    </div>
+    <div class="q-target"><select class="q-match" aria-label="De qué producto restar">${subOptions(cands, sel)}</select><span class="q-note"></span></div>
+  </div>`;
+}
+// "se terminó la leche y el arroz" → two products; parts that together name a product ("Sal y pimienta") stay together
+function splitAnd(items) {
+  const strip = t => t.replace(/^(el|la|los|las|un|una|unos|unas)\s+/i, '').trim();
+  const isProduct = t => S.items.some(p => norm(p.name) === norm(t));
+  const out = [];
+  for (const it of items) {
+    const parts = it.name.split(/\s+(?:y|e)\s+/i).map(strip).filter(Boolean);
+    if (parts.length < 2 || isProduct(it.name)) { out.push(it); continue; }
+    let k = 0;
+    while (k < parts.length) {
+      let end = k; // longest run of parts that is an existing product name
+      for (let j = parts.length - 1; j > k; j--) if (isProduct(parts.slice(k, j + 1).join(' y '))) { end = j; break; }
+      const nm = parts.slice(k, end + 1).join(' y ');
+      out.push(Object.assign({}, it, {name: nm.charAt(0).toUpperCase() + nm.slice(1)}, out.length && k ? {qty: null, unit: null} : {}));
+      k = end + 1;
+    }
+  }
+  return out;
+}
 function quickRowHTML(it, idx) {
+  if (QMODE === 'sub') return subRowHTML(it, idx);
   const cands = quickCandidates(it.name || '');
   const sel = it.match !== undefined ? it.match : (cands.length && (norm(cands[0].name) === norm(it.name) || cands.length === 1) ? cands[0].id : '');
   const opts = `<option value="">Producto nuevo</option>` + cands.map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>Sumar a: ${esc(p.name)} (${fmtQ(p.quantity)} ${esc(p.unit || 'u.')})</option>`).join('');
@@ -1357,6 +1452,20 @@ function quickRowHTML(it, idx) {
 function quickNote(row) {
   const note = row.querySelector('.q-note'), id = row.querySelector('.q-match').value;
   const p = id && S.items.find(x => x.id === id);
+  if (QMODE === 'sub') {
+    row.classList.toggle('q-miss', !p);
+    if (!p) { note.textContent = 'Se va a ignorar'; note.className = 'q-note warn'; return; }
+    const fin = row.querySelector('.q-finish').checked;
+    row.querySelector('.q-qty').disabled = fin; row.querySelector('.q-unit').disabled = fin;
+    if (fin) { note.textContent = `Queda en 0 (había ${fmtQ(p.quantity)} ${p.unit || 'u.'})`; note.className = 'q-note'; return; }
+    const sq = num(row.querySelector('.q-qty').value) || 1, su = row.querySelector('.q-unit').value.trim();
+    const take = convQty(sq, su || p.unit, p.unit);
+    if (take == null) { note.textContent = `Ojo: está en ${p.unit || 'unidades'}, no en ${su}`; note.className = 'q-note warn'; return; }
+    const had = +p.quantity || 0, left = Math.max(0, Math.round((had - take) * 1000) / 1000);
+    note.textContent = take > had ? `Queda en 0 (había solo ${fmtQ(had)} ${p.unit || 'u.'})` : `${fmtQ(had)} → ${fmtQ(left)} ${p.unit || su || 'u.'}`;
+    note.className = 'q-note' + (take > had ? ' warn' : '');
+    return;
+  }
   const q = num(row.querySelector('.q-qty').value) || 1, u = row.querySelector('.q-unit').value.trim();
   if (!p) { note.textContent = ''; note.className = 'q-note'; return; }
   const add = convQty(q, u || p.unit, p.unit);
@@ -1366,7 +1475,11 @@ function quickNote(row) {
 function quickReview() {
   micStop();
   const text = $('#q-text').value;
-  const items = QP.parse(text, {locations: S.locations.map(l => l.name)});
+  if (!QMODE_MANUAL) setQmode(QP.intent(text), false);
+  let items = QP.parse(text, {locations: S.locations.map(l => l.name)});
+  if (QMODE === 'sub') items = splitAnd(items);
+  $('#q-mode-note').hidden = QMODE !== 'sub';
+  $('#q-mode-note').textContent = QMODE_MANUAL ? 'Modo restar' : 'Entendí que querés restar. Si no, volvé y elegí “Agregar”.';
   if (!items.length) { micStatus(text.trim() ? 'No encontré productos en eso. Probá algo como “dos kilos de arroz”.' : 'Primero decí o escribí lo que querés cargar.', true); return; }
   $('#q-rows').innerHTML = items.map(quickRowHTML).join('');
   $('#q-rows').querySelectorAll('.q-row').forEach(quickNote);
@@ -1376,6 +1489,15 @@ function quickReview() {
 function quickSummary() {
   const rows = [...document.querySelectorAll('#q-rows .q-row')];
   const sum = rows.filter(r => r.querySelector('.q-match').value).length;
+  if (QMODE === 'sub') {
+    const miss = rows.length - sum;
+    $('#q-summary').textContent = rows.length
+      ? `Voy a restar de ${sum} producto${sum === 1 ? '' : 's'}${miss ? `. ${miss} no está${miss > 1 ? 'n' : ''} en la despensa y se ignora${miss > 1 ? 'n' : ''}` : ''}. Revisá antes de guardar.`
+      : 'No quedó ningún producto.';
+    $('#q-save').textContent = sum ? `Restar de ${sum}` : 'Restar';
+    $('#q-save').disabled = !sum;
+    return;
+  }
   $('#q-summary').textContent = rows.length
     ? `Entendí ${rows.length} producto${rows.length > 1 ? 's' : ''}${sum ? ` (${sum} se suma${sum > 1 ? 'n' : ''} a lo que ya tenés)` : ''}. Revisá y corregí lo que haga falta.`
     : 'No quedó ningún producto.';
@@ -1384,6 +1506,28 @@ function quickSummary() {
 }
 async function quickSave() {
   const rows = [...document.querySelectorAll('#q-rows .q-row')];
+  if (QMODE === 'sub') {
+    let n = 0, zero = 0;
+    const done = new Set();
+    for (const row of rows) {
+      const id = row.querySelector('.q-match').value, p = id && S.items.find(x => x.id === id);
+      if (!p) continue;
+      const cur = done.has(p.id) ? S.items.find(x => x.id === p.id) : p; // same product twice: subtract from the updated amount
+      const had = +cur.quantity || 0;
+      let left;
+      if (row.querySelector('.q-finish').checked) left = 0;
+      else {
+        const sq = num(row.querySelector('.q-qty').value) || 1, su = row.querySelector('.q-unit').value.trim();
+        const conv = convQty(sq, su || cur.unit, cur.unit), take = conv == null ? sq : conv;
+        left = Math.max(0, Math.round((had - take) * 1000) / 1000);
+      }
+      put('items', Object.assign({}, cur, {quantity: left, updatedAt: new Date().toISOString()}));
+      done.add(p.id); n++; if (left === 0) zero++;
+    }
+    closeQuick(); $('#q-text').value = '';
+    toast(n ? `Listo: restado de ${n}${zero ? ` · ${zero} quedó en 0 y pasa a Compras` : ''}` : 'No se restó nada');
+    return;
+  }
   let created = 0, summed = 0;
   for (const row of rows) {
     const name = row.querySelector('.q-name').value.trim(); if (!name) continue;
@@ -1668,6 +1812,7 @@ document.addEventListener('click', e => {
   const act = t.dataset.act;
   if (act === 'new') return openForm(null);
   if (act === 'quick') return openQuick();
+  if (t.dataset.qmode) { setQmode(t.dataset.qmode, true); return; }
   if (act === 'close-quick') return closeQuick();
   if (act === 'quick-review') return quickReview();
   if (act === 'quick-back') { $('#q-step2').hidden = true; $('#q-step1').hidden = false; micStatus(SR ? 'Tocá el micrófono para agregar más, o corregí el texto.' : ''); return; }
@@ -1728,6 +1873,7 @@ $('#q-rows').addEventListener('input', e => {
     const it = {name: e.target.value, match: ''}; const cands = quickCandidates(it.name);
     const exact = cands.find(p => norm(p.name) === norm(it.name));
     const sel = row.querySelector('.q-match');
+    if (QMODE === 'sub') { sel.innerHTML = subOptions(cands, exact ? exact.id : (cands[0] ? cands[0].id : '')); quickNote(row); quickSummary(); return; }
     sel.innerHTML = `<option value="">Producto nuevo</option>` + cands.map(p => `<option value="${esc(p.id)}" ${exact && p.id === exact.id ? 'selected' : ''}>Sumar a: ${esc(p.name)} (${fmtQ(p.quantity)} ${esc(p.unit || 'u.')})</option>`).join('');
   }
   quickNote(row); quickSummary();
